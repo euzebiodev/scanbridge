@@ -43,7 +43,7 @@ pipeline {
 
         stage('Health') {
             steps {
-                sh 'curl -fsS http://127.0.0.1:8080/actuator/health'
+                sh 'curl -kfsS https://127.0.0.1:8443/actuator/health'
             }
         }
     }

@@ -35,10 +35,12 @@ No Linux:
 Depois acesse:
 
 ```text
-http://localhost:8080
+https://localhost:8443
 ```
 
-Na rede, substitua `localhost` pelo nome ou IP do servidor de impressao.
+Na rede, substitua `localhost` pelo nome ou IP do servidor de impressao, por exemplo `https://192.168.0.229:8443`.
+
+O certificado e autoassinado: o navegador mostra um aviso na primeira visita, e basta aceitar a excecao. No servidor, o certificado fica em `/etc/scanbridge/tls/scanbridge.p12` e as configuracoes HTTPS em `/etc/scanbridge/scanbridge.env` (ambos fora do git). A porta `8080` (HTTP) foi desativada.
 
 ## Configuracao
 

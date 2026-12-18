@@ -26,7 +26,7 @@ install -o root -g root -m 0644 "$JAR_PATH" /opt/scanbridge/scanbridge.jar
 systemctl restart scanbridge.service
 
 for attempt in $(seq 1 24); do
-    if systemctl is-active --quiet scanbridge.service && curl -fsS http://127.0.0.1:8080/actuator/health; then
+    if systemctl is-active --quiet scanbridge.service && curl -kfsS https://127.0.0.1:8443/actuator/health; then
         printf '\n'
         exit 0
     fi

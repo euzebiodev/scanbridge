@@ -2,6 +2,8 @@ const stage = document.getElementById("crop-stage");
 const image = document.getElementById("document-image");
 const selection = document.getElementById("crop-selection");
 const clearButton = document.getElementById("clear-selection");
+const copyButton = document.getElementById("copy-selection");
+const copyStatus = document.getElementById("copy-status");
 const fields = {
     x: document.getElementById("crop-x"),
     y: document.getElementById("crop-y"),
@@ -48,7 +50,16 @@ function normalizedCrop(cropValue) {
     };
 }
 
+function hasSelection() {
+    return crop !== null && normalizedCrop(crop).width >= 5 && normalizedCrop(crop).height >= 5;
+}
+
+function updateCopyButton() {
+    copyButton.disabled = !hasSelection();
+}
+
 function renderCrop() {
+    updateCopyButton();
     if (crop === null) {
         clearSelection();
         return;
@@ -98,7 +109,53 @@ function clearSelection() {
     crop = null;
     interaction = null;
     activePointerId = null;
+    updateCopyButton();
 }
+
+// Copia o recorte (mesma área que o download usa) como PNG para a área de transferência.
+// A API do navegador só existe em localhost ou HTTPS; na LAN por http o botão avisa.
+async function copySelection() {
+    if (!hasSelection()) {
+        return;
+    }
+    if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
+        copyStatus.textContent = "Copiar exige acesso por localhost ou HTTPS. Pela rede, use Baixar.";
+        return;
+    }
+
+    const current = normalizedCrop(crop);
+    const rect = imageRect();
+    const scaleX = image.naturalWidth / rect.width;
+    const scaleY = image.naturalHeight / rect.height;
+    const sourceX = Math.round(current.left * scaleX);
+    const sourceY = Math.round(current.top * scaleY);
+    const width = Math.round(current.width * scaleX);
+    const height = Math.round(current.height * scaleY);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext("2d").drawImage(image, sourceX, sourceY, width, height, 0, 0, width, height);
+
+    const pngBlob = new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => {
+            if (blob) {
+                resolve(blob);
+            } else {
+                reject(new Error("não foi possível gerar a imagem"));
+            }
+        }, "image/png");
+    });
+
+    try {
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]);
+        copyStatus.textContent = "Recorte copiado para a área de transferência.";
+    } catch (error) {
+        copyStatus.textContent = "Não foi possível copiar o recorte. Verifique a permissão do navegador para a área de transferência.";
+    }
+}
+
+copyButton.addEventListener("click", copySelection);
 
 function startDraw(event) {
     const point = pointFromEvent(event);

@@ -277,7 +277,19 @@ a {
     align-items: end;
     display: grid;
     gap: 10px;
-    grid-template-columns: 230px 120px auto auto;
+    grid-template-columns: 230px 120px auto auto auto;
+}
+
+.export-form button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.copy-status {
+    color: #34413f;
+    font-size: 0.95rem;
+    margin: 0 0 8px;
+    min-height: 1.2em;
 }
 
 .export-form input[type="text"] {
@@ -483,6 +495,6 @@ a {
     }
 
     .export-form {
-        grid-template-columns: minmax(240px, 1fr) 130px auto auto;
+        grid-template-columns: minmax(240px, 1fr) 130px auto auto auto;
     }
 }

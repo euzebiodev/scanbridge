@@ -40,11 +40,13 @@
                 </select>
             </label>
             <button type="button" class="secondary-button" id="clear-selection">Limpar recorte</button>
+            <button type="button" class="secondary-button" id="copy-selection" disabled>Copiar recorte</button>
             <button type="submit">Baixar</button>
         </form>
     </section>
 
     <section class="viewer-frame">
+        <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
         <div class="crop-stage" id="crop-stage">
             <img
                     id="document-image"
